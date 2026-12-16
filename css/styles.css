@@ -1,127 +1,532 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Open+Sans:wght@400;700&display=swap');
+/* Dexter Quotes — modern, dependency-free styles.
+   Uses native CSS nesting, light-dark(), clamp(), :has(), @starting-style
+   and View Transitions. Theme follows the OS unless the user picks one. */
 
-body {
-  font-family: 'Open Sans', sans-serif;
-  background-color: #f8f9fa; /* Light gray background */
-  color: #212529; /* Dark text color */
+@layer reset, tokens, base, components, utilities;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  img, svg { display: block; max-width: 100%; }
+  svg { fill: currentColor; }
+  button, input { font: inherit; color: inherit; }
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 700;
+@layer tokens {
+  :root {
+    color-scheme: dark light;
+
+    --blood: light-dark(#a50e1f, #d0142b);
+    --blood-deep: light-dark(#7d0a17, #8e0c1c);
+    --blood-glow: light-dark(rgb(165 14 31 / .18), rgb(208 20 43 / .35));
+
+    --bg: light-dark(#f6f3ee, #0b0b0d);
+    --bg-2: light-dark(#ece6dc, #141418);
+    --surface: light-dark(rgb(255 255 255 / .78), rgb(24 24 29 / .72));
+    --surface-solid: light-dark(#ffffff, #18181d);
+    --border: light-dark(rgb(30 20 20 / .12), rgb(255 255 255 / .08));
+    --text: light-dark(#1c1716, #ece8e4);
+    --muted: light-dark(#6b605c, #9a938e);
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+    --radius: 1.25rem;
+    --radius-sm: .6rem;
+    --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 30px 60px -20px rgb(0 0 0 / .45), 0 12px 24px -12px rgb(0 0 0 / .3);
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  :root[data-theme="dark"]  { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
 }
 
-h1 { font-size: 35px; }
-h2 { font-size: 30px; } /* Kept original size, can be adjusted */
-h3 { font-size: 25px; } /* Kept original size, can be adjusted */
-p { font-size: 16px; }
+@layer base {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
-.quotemark {
+  body {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    color: var(--text);
+    background:
+      radial-gradient(min(60rem, 80vmax) min(40rem, 50vmax) at 85% -10%, var(--blood-glow), transparent 60%),
+      radial-gradient(min(40rem, 60vmax) min(30rem, 40vmax) at -10% 110%, var(--blood-glow), transparent 60%),
+      linear-gradient(var(--bg), var(--bg-2));
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    padding-inline: max(1rem, env(safe-area-inset-left));
+  }
+
+  /* Blood spatter, purely decorative. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: auto -4rem -4rem auto;
+    width: min(55vw, 32rem);
+    aspect-ratio: 1;
+    pointer-events: none;
+    z-index: -1;
+    background: light-dark(rgb(165 14 31 / .07), rgb(208 20 43 / .13));
+    mask: url("../icons/spatter.svg") center / contain no-repeat;
+  }
+
+  a { color: var(--blood); text-underline-offset: .2em; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  :focus-visible { outline: 2px solid var(--blood); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+  kbd {
+    font-family: var(--font-mono);
+    font-size: .75em;
+    padding: .1em .45em;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: .35em;
+    background: var(--surface);
+  }
+
+  ::selection { background: var(--blood); color: #fff; }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    padding: .5rem 1rem;
+    background: var(--blood);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    z-index: 10;
+    &:focus { top: 1rem; }
+  }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    width: min(100%, 46rem);
+    margin-inline: auto;
+    padding-block: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .brand-thin { font-weight: 300; color: var(--muted); }
+  .brand-drop { width: 1.4rem; height: 1.4rem; fill: var(--blood); filter: drop-shadow(0 0 8px var(--blood-glow)); }
+
+  .header-actions { display: flex; gap: .25rem; }
+
+  /* ---------- Buttons ---------- */
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .2s, background-color .2s, border-color .2s, transform .15s var(--ease-out);
+
+    & svg { width: 1.25rem; height: 1.25rem; }
+    &:hover:not(:disabled) { color: var(--text); background: var(--surface); border-color: var(--border); }
+    &:active:not(:disabled) { transform: scale(.92); }
+    &:disabled { opacity: .35; cursor: not-allowed; }
+  }
+
+  .fav svg { fill: none; stroke: currentColor; stroke-width: 2; }
+  .fav[aria-pressed="true"] {
+    color: var(--blood);
+    & svg { fill: var(--blood); stroke: var(--blood); animation: plop .45s var(--ease-out); }
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .85rem 1.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--blood), var(--blood-deep));
+    color: #fff;
+    font-weight: 650;
+    letter-spacing: .02em;
+    cursor: pointer;
+    box-shadow: 0 10px 30px -10px var(--blood), 0 1px 0 rgb(255 255 255 / .25) inset;
+    transition: transform .15s var(--ease-out), box-shadow .2s, filter .2s;
+
+    & svg { width: 1.1rem; height: 1.1rem; }
+    &:hover { filter: brightness(1.08); box-shadow: 0 14px 36px -10px var(--blood), 0 1px 0 rgb(255 255 255 / .25) inset; }
+    &:active { transform: translateY(1px) scale(.98); }
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem .85rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: .875rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background-color .2s;
+
+    & svg { width: 1rem; height: 1rem; }
+    &:hover, &[aria-pressed="true"] { color: var(--text); border-color: color-mix(in oklab, var(--blood) 50%, var(--border)); background: var(--surface); }
+    &[aria-pressed="true"] { color: var(--blood); }
+  }
+
+  /* ---------- Quote card ---------- */
+  main {
+    width: min(100%, 46rem);
+    margin-inline: auto;
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    padding-block: 1rem 2rem;
+  }
+
+  .card {
     position: relative;
-    top: -12px; /* Consider adjusting this based on new font */
-    padding-right: 10px;
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: var(--shadow);
+    view-transition-name: quote-card;
+    outline: none;
+
+    /* The red strip a blood slide would have. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 clamp(1.5rem, 5vw, 3rem) auto;
+      height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: var(--blood);
+      box-shadow: 0 0 18px var(--blood-glow);
+    }
+  }
+
+  .drip {
+    position: absolute;
+    top: 0;
+    left: calc(clamp(1.5rem, 5vw, 3rem) + 2rem);
+    width: 8px;
+    height: 10px;
+    background: var(--blood);
+    border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+    opacity: 0;
+    pointer-events: none;
+
+    &.falling { animation: drip 1.4s var(--ease-out) forwards; }
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .badge {
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    background: var(--blood);
+    color: #fff;
+    letter-spacing: .08em;
+  }
+
+  .quote {
+    view-transition-name: quote-text;
+
+    & blockquote {
+      position: relative;
+      font-family: var(--font-serif);
+      font-size: clamp(1.3rem, 1rem + 1.6vw, 2.05rem);
+      line-height: 1.38;
+      font-weight: 500;
+      text-wrap: pretty;
+      hanging-punctuation: first;
+      min-height: 2lh;
+
+      /* Oversized quote mark as a watermark in the top-right corner. */
+      &::before {
+        content: "”";
+        position: absolute;
+        top: -.3em;
+        right: -.02em;
+        font-size: 5em;
+        line-height: 1;
+        color: var(--blood);
+        opacity: .16;
+        pointer-events: none;
+      }
+    }
+
+    /* Long quotes get a calmer size. */
+    &:has(blockquote.long) blockquote { font-size: clamp(1.1rem, .95rem + 1vw, 1.55rem); }
+
+    & figcaption {
+      margin-top: 1.25rem;
+      color: var(--muted);
+      font-size: .95rem;
+      letter-spacing: .04em;
+    }
+    & .author { font-weight: 650; color: var(--text); }
+    & cite { display: block; margin-top: .2rem; font-size: .85rem; font-style: italic; }
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    margin-top: 2rem;
+  }
+
+  .secondary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem;
+    margin-top: 1.25rem;
+  }
+
+  .noscript { margin-top: 1rem; color: var(--blood); }
+
+  .stats {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .08em;
+    color: var(--muted);
+    min-height: 1lh;
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    width: min(100%, 46rem);
+    margin-inline: auto;
+    padding-block: 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+    display: grid;
+    gap: .5rem;
+    justify-items: center;
+    text-align: center;
+    font-size: .85rem;
+    color: var(--muted);
+
+    @media (hover: none) { & p:first-child { display: none; } }
+  }
+
+  /* ---------- Browse dialog ---------- */
+  dialog {
+    margin: auto;
+    width: min(100% - 2rem, 42rem);
+    max-height: min(85dvh, 48rem);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-solid);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(1rem) scale(.98);
+    transition: opacity .25s var(--ease-out), transform .25s var(--ease-out), overlay .25s allow-discrete, display .25s allow-discrete;
+
+    &[open] {
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      transform: none;
+    }
+
+    @starting-style {
+      &[open] { opacity: 0; transform: translateY(1rem) scale(.98); }
+    }
+
+    &::backdrop {
+      background: rgb(0 0 0 / .55);
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1rem 0 1.5rem;
+    & h2 { font-size: 1.1rem; letter-spacing: .12em; text-transform: uppercase; }
+  }
+
+  .dialog-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: 1rem 1.5rem .5rem;
+  }
+
+  .search {
+    flex: 1 1 14rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .55rem .9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--muted);
+
+    & svg { width: 1.1rem; height: 1.1rem; flex: none; }
+    & input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); }
+    &:focus-within { border-color: var(--blood); }
+  }
+
+  .segmented {
+    display: inline-flex;
+    padding: .2rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+
+    & label {
+      padding: .4rem .9rem;
+      border-radius: 999px;
+      font-size: .875rem;
+      color: var(--muted);
+      cursor: pointer;
+      &:has(:checked) { background: var(--blood); color: #fff; }
+      &:has(:focus-visible) { outline: 2px solid var(--blood); outline-offset: 2px; }
+    }
+    & input { position: absolute; opacity: 0; pointer-events: none; }
+  }
+
+  .result-count { padding: 0 1.5rem .5rem; font-size: .8rem; color: var(--muted); }
+
+  .results {
+    list-style: none;
+    padding: 0 .75rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    & button {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr auto;
+      gap: .5rem;
+      width: 100%;
+      padding: .8rem .75rem;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: none;
+      text-align: left;
+      cursor: pointer;
+      &:hover, &:focus-visible { background: var(--bg); }
+    }
+    & .num { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); padding-top: .2em; }
+    & .txt { font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.4; }
+    & .who { display: block; margin-top: .2rem; font-family: var(--font-sans); font-size: .75rem; color: var(--muted); }
+    & .saved { width: .9rem; height: .9rem; fill: var(--blood); margin-top: .25em; }
+    & mark { background: var(--blood-glow); color: inherit; border-radius: .2em; padding-inline: .1em; }
+    & .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    translate: -50% 150%;
+    padding: .65rem 1.1rem;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: .9rem;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transition: translate .35s var(--ease-out), opacity .35s;
+    pointer-events: none;
+    &.show { translate: -50% 0; opacity: 1; }
+  }
+
+  /* Theme toggle shows the opposite icon. */
+  .when-light { display: none; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) .when-dark { display: none; }
+    :root:not([data-theme="dark"]) .when-light { display: block; }
+  }
+  :root[data-theme="light"] .when-dark { display: none; }
+  :root[data-theme="light"] .when-light { display: block; }
 }
 
-blockquote {
-  border-left: 10px solid #007bff; /* Primary blue */
-  margin: 30px 10px; /* Kept original margin, can be adjusted */
-  padding: 10px 30px; /* Kept original padding, can be adjusted */
-}
-/* blockquote:before rule from original might not be needed with Bootstrap's .blockquote class */
-/* blockquote h1, h2, h3, p display:inline from original might not be needed */
-
-/* Styles for #quotesource when it's inside blockquote. Note: .blockquote-footer is used in HTML. */
-blockquote footer {
-	font-size:18px;
-	text-align:right;
-	color: #6c757d; /* Muted text color for footer */
+@layer utilities {
+  .sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%);
+    white-space: nowrap; border: 0;
+  }
+  [hidden] { display: none !important; }
 }
 
-.container {
-	/* max-height:800px; */ /* Removed fixed max-height for better responsiveness */
-	margin: 5% auto auto auto; /* Adjusted top margin */
-}
-.quotebox {
-	background: #fff; /* White background for quote box */
-	max-width: 600px; /* Slightly wider for modern look */
-	min-height: 150px; /* Adjusted min-height */
-	border: 1px solid #dee2e6; /* Lighter border */
-	border-radius: .375rem; /* Bootstrap's default border-radius */
-	margin: 20px auto; /* Centered with more margin */
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); /* Softer shadow */
+/* ---------- Motion ---------- */
+@keyframes drip {
+  0%   { opacity: 0; transform: translateY(0) scaleY(.6); }
+  15%  { opacity: 1; transform: translateY(2px) scaleY(1.3); }
+  100% { opacity: 0; transform: translateY(70px) scaleY(1); }
 }
 
-.quotebutton {
-	display:inline-block;
-	padding:6px 12px; /* Kept original padding, can be adjusted */
-}
-/* #quotesource margin-top:20px; This ID is on a footer element, which is now .blockquote-footer */
-
-.btn { margin-bottom:10px } /* General btn margin, can be adjusted */
-
-.social-icons {
-	padding:6px 12px; /* Kept original padding, can be adjusted */
-	display:inline-block;
-}
-.social-icons .fa {
-	font-size: 1.8em;
-	width: 40px;
-	height: 40px;
-	line-height: 40px;
-	text-align: center;
-	color: #FFF; /* Text color for the icon itself */
-	-webkit-transition: all 0.3s ease-in-out;
-	-moz-transition: all 0.3s ease-in-out;
-	-ms-transition: all 0.3s ease-in-out;
-	-o-transition: all 0.3s ease-in-out;
-	transition: all 0.3s ease-in-out;
-}
-.social-icons.icon-rounded .fa { /* This class is present in HTML */
-	border-radius:5px;
-}
-.social-icons .fa:hover, .social-icons .fa:active {
-	color: #FFF; /* Text color on hover */
-	opacity: 0.85; /* Slight opacity change on hover */
-}
-.social-icons .fa-twitter {
-	background-color: #007bff; /* Primary blue */
-	/* border-color:none; Ensure no border if Bootstrap adds one */
+@keyframes plop {
+  0% { transform: scale(.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
 }
 
-/* .btn-primary is largely styled by Bootstrap */
-.btn-primary {
-	background-color: #007bff; /* Ensure primary blue */
-	border-color: #007bff; /* Ensure primary blue */
+::view-transition-old(quote-text) { animation: .22s ease-in both fade-out; }
+::view-transition-new(quote-text) { animation: .38s var(--ease-out) both fade-in; }
+::view-transition-group(quote-card) { animation-duration: .35s; animation-timing-function: var(--ease-out); }
+
+@keyframes fade-out { to { opacity: 0; filter: blur(6px); transform: translateY(-6px); } }
+@keyframes fade-in  { from { opacity: 0; filter: blur(6px); transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
-.btn-primary:hover {
-	background-color: #0056b3; /* Darker blue on hover */
-	border-color: #0056b3; /* Darker blue on hover */
-}
-
-/* Custom class for main title */
-.main-title {
-  color: #212529; /* Dark text color */
-  font-weight: 700;
-  text-align: center;
-  font-size: 48px; /* Adjusted size */
-  margin-bottom: 30px; /* Spacing below title */
-}
-
-/* Custom class for footer text */
-.footer-text {
-  color: #6c757d; /* Muted text color */
-  text-align: center;
-  font-size: 14px; /* Smaller font size */
-  padding: 20px 0; /* More padding for spacing */
-  margin-top: 30px; /* Ensure space from elements above */
-}
-
-@media only screen and (max-width: 768px){
-    #quotetext { font-size:25px; }
-    /* .main-title { font-size: 36px; } */
-}
-@media only screen and (max-width: 320px){
-	#quotetext { font-size:18px; }
-    /* .main-title { font-size: 28px; } */
+@media print {
+  body { background: none; }
+  body::before, .site-header, .actions, .secondary-actions, .site-footer, .stats { display: none; }
+  .card { box-shadow: none; border: 0; backdrop-filter: none; }
 }
