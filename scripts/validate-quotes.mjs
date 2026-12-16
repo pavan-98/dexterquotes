@@ -22,14 +22,16 @@ const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 for (const [i, q] of (quotes ?? []).entries()) {
   const where = `Entry ${i} (id ${q?.id ?? '?'})`;
-  const keys = Object.keys(q ?? {}).sort().join(',');
-  if (keys !== 'author,id,text') errors.push(`${where}: must have exactly "id", "text" and "author" (found: ${keys || 'nothing'}).`);
+  const keys = Object.keys(q ?? {});
+  for (const k of ['id', 'text', 'author']) if (!keys.includes(k)) errors.push(`${where}: missing "${k}".`);
+  for (const k of keys) if (!['id', 'text', 'author', 'source'].includes(k)) errors.push(`${where}: unknown field "${k}".`);
   if (!Number.isInteger(q.id) || q.id < 1) errors.push(`${where}: "id" must be a positive whole number.`);
   else if (ids.has(q.id)) errors.push(`${where}: id ${q.id} is used more than once. Use the next free number.`);
   ids.add(q.id);
 
-  for (const field of ['text', 'author']) {
+  for (const field of ['text', 'author', 'source']) {
     const v = q[field];
+    if (field === 'source' && v === undefined) continue;
     if (typeof v !== 'string' || !v.trim()) errors.push(`${where}: "${field}" must be a non-empty string.`);
     else if (v !== v.trim()) errors.push(`${where}: "${field}" has leading or trailing spaces.`);
     else if (/\s{2,}/.test(v)) errors.push(`${where}: "${field}" has double spaces.`);

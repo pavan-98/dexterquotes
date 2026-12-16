@@ -299,7 +299,8 @@
       font-size: .95rem;
       letter-spacing: .04em;
     }
-    & cite { font-style: normal; font-weight: 650; color: var(--text); }
+    & .author { font-weight: 650; color: var(--text); }
+    & cite { display: block; margin-top: .2rem; font-size: .85rem; font-style: italic; }
   }
 
   .actions {
@@ -450,6 +451,7 @@
     }
     & .num { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); padding-top: .2em; }
     & .txt { font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.4; }
+    & .who { display: block; margin-top: .2rem; font-family: var(--font-sans); font-size: .75rem; color: var(--muted); }
     & .saved { width: .9rem; height: .9rem; fill: var(--blood); margin-top: .25em; }
     & mark { background: var(--blood-glow); color: inherit; border-radius: .2em; padding-inline: .1em; }
     & .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }

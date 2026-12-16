@@ -1,6 +1,6 @@
 # Dexter Quotes 🩸
 
-Random quotes from Dexter Morgan, Miami Metro's favourite blood spatter analyst.
+Random quotes from Dexter Morgan, Miami Metro's favourite blood spatter analyst: lines from Jeff Lindsay's novels and from all eight seasons of the TV series.
 
 **Live site:** https://pavan-98.github.io/dexterquotes/
 
@@ -27,14 +27,16 @@ Quotes live in [`data/quotes.json`](data/quotes.json). Add an entry at the end o
 
 ```json
 {
-  "id": 77,
+  "id": 134,
   "text": "Your quote here.",
-  "author": "Dexter Morgan"
+  "author": "Dexter Morgan",
+  "source": "Dexter, season 1, “Dexter”"
 }
 ```
 
-- Use the **next free `id`**, and never reuse or renumber existing ones, because links depend on them.
+- Use the **next free `id`** (the validator prints it), and never reuse or renumber existing ones, because links depend on them.
 - `author` is whoever says the line, so other characters are welcome.
+- `source` is optional: the season and episode for TV lines, or the book title. It appears under the quote and is searchable.
 
 Check your change before opening a PR (GitHub Actions runs the same check):
 

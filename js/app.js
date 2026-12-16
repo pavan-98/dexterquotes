@@ -18,6 +18,7 @@ const el = {
   card: $('#quote'),
   text: $('#quote-text'),
   author: $('#quote-author'),
+  source: $('#quote-source'),
   count: $('#quote-count'),
   badge: $('#quote-badge'),
   drip: $('.drip'),
@@ -87,6 +88,8 @@ function render(q, { isToday = false } = {}) {
     el.text.replaceChildren(Object.assign(document.createElement('p'), { textContent: q.text }));
     el.text.classList.toggle('long', q.text.length > LONG_QUOTE);
     el.author.textContent = q.author;
+    el.source.textContent = q.source ?? '';
+    el.source.hidden = !q.source;
     el.count.textContent = `Case file #${String(q.id).padStart(3, '0')} / ${state.quotes.length}`;
     el.badge.hidden = !isToday;
   };
@@ -243,7 +246,13 @@ async function downloadImage() {
 
   ctx.font = `600 36px ${sans}`;
   ctx.fillStyle = '#d0142b';
-  ctx.fillText(`— ${q.author}`, PAD, Math.min(y + 40, H - 210));
+  const authorY = Math.min(y + 40, H - 230);
+  ctx.fillText(`— ${q.author}`, PAD, authorY);
+  if (q.source) {
+    ctx.font = `italic 400 28px ${serif}`;
+    ctx.fillStyle = '#9a938e';
+    ctx.fillText(q.source, PAD, authorY + 52);
+  }
 
   ctx.font = `500 26px ${sans}`;
   ctx.fillStyle = '#9a938e';
@@ -340,7 +349,7 @@ function renderResults() {
   const onlyFavs = el.dialog.querySelector('input[name="filter"]:checked').value === 'fav';
   const list = state.quotes.filter((q) =>
     (!onlyFavs || state.favs.has(q.id)) &&
-    (!term || q.text.toLowerCase().includes(term) || q.author.toLowerCase().includes(term)));
+    (!term || [q.text, q.author, q.source ?? ''].some((s) => s.toLowerCase().includes(term))));
 
   el.resultCount.textContent = `${list.length} ${list.length === 1 ? 'quote' : 'quotes'}`;
   if (!list.length) {
@@ -359,6 +368,9 @@ function renderResults() {
     const num = Object.assign(document.createElement('span'), { className: 'num', textContent: `#${q.id}` });
     const txt = Object.assign(document.createElement('span'), { className: 'txt' });
     txt.append(highlight(q.text, term));
+    const who = Object.assign(document.createElement('span'), { className: 'who' });
+    who.append(highlight([q.author, q.source].filter(Boolean).join(' · '), term));
+    txt.append(who);
     btn.append(num, txt);
     if (state.favs.has(q.id)) {
       btn.insertAdjacentHTML('beforeend', '<svg class="saved" aria-label="In slide box"><use href="#i-drop"/></svg>');
@@ -393,6 +405,8 @@ el.results.addEventListener('click', (e) => {
   show(state.byId.get(Number(btn.dataset.id)));
 });
 el.search.addEventListener('input', renderResults);
+// Chrome's search inputs eat the first Escape to clear the text; close the dialog instead.
+el.search.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); el.dialog.close(); } });
 el.dialog.addEventListener('change', (e) => { if (e.target.name === 'filter') renderResults(); });
 el.dialog.addEventListener('click', (e) => { if (e.target === el.dialog) el.dialog.close(); }); // backdrop click
 
