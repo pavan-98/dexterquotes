@@ -1,7 +1,7 @@
 // Offline support: precache the app shell, then serve same-origin requests
 // stale-while-revalidate so new quotes show up on the next visit.
 // Bump VERSION when you change the precache list.
-const VERSION = 'v3-2026-12';
+const VERSION = 'v4-2026-12';
 const CACHE = `dexterquotes-${VERSION}`;
 const SHELL = [
   './',
